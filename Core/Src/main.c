@@ -19,6 +19,7 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "usb_host.h"
+#include "math.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -40,6 +41,7 @@
 #define GYRO_CONFIG_REG       0x1BU
 #define ACCEL_CONFIG_REG      0x1CU
 #define ACCEL_XOUT_H_REG      0x3BU
+#define RAD_TO_DEG 57.2957795f
 /* USER CODE END PD */
 /* USER CODE END PD */
 
@@ -55,6 +57,8 @@ I2S_HandleTypeDef hi2s3;
 
 SPI_HandleTypeDef hspi1;
 
+volatile float pitch_acc = 0.0f;
+volatile float roll_acc = 0.0f;
 /* USER CODE BEGIN PV */
 
 /* USER CODE BEGIN PV */
@@ -200,6 +204,18 @@ int main(void)
             d.gz_dps = d.raw_gz / 131.0f;
 
             mpu_data = d;
+            pitch_acc = atan2f(
+            -mpu_data.ax_g,
+            sqrtf(
+              mpu_data.ay_g * mpu_data.ay_g +
+              mpu_data.az_g * mpu_data.az_g
+                )
+            ) * RAD_TO_DEG;
+
+            roll_acc = atan2f(
+            mpu_data.ay_g,
+            mpu_data.az_g
+            ) * RAD_TO_DEG;
         }
     }
     HAL_Delay(50);
