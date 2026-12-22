@@ -216,6 +216,31 @@ int main(void)
             mpu_data.ay_g,
             mpu_data.az_g
             ) * RAD_TO_DEG;
+
+            const float tilt_thresh_deg = 15.0f;
+
+          /* Turn all LEDs off first */
+          HAL_GPIO_WritePin(GPIOD, LD3_Pin | LD4_Pin | LD5_Pin | LD6_Pin, GPIO_PIN_RESET);
+
+/* Pitch indication */
+          if (pitch_acc > tilt_thresh_deg)
+          {
+            HAL_GPIO_WritePin(GPIOD, LD4_Pin, GPIO_PIN_SET);
+          }
+          else if (pitch_acc < -tilt_thresh_deg)
+          {
+          HAL_GPIO_WritePin(GPIOD, LD6_Pin, GPIO_PIN_SET);
+          }
+
+/* Roll indication */
+if (roll_acc > tilt_thresh_deg)
+{
+    HAL_GPIO_WritePin(GPIOD, LD3_Pin, GPIO_PIN_SET);
+}
+else if (roll_acc < -tilt_thresh_deg)
+{
+    HAL_GPIO_WritePin(GPIOD, LD5_Pin, GPIO_PIN_SET);
+}
         }
     }
     HAL_Delay(50);
